@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kalkulator sederhana</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #020617, #0f172a);
+            --calc-bg: rgba(15, 23, 42, 0.85);
+            --display-bg: #020617;
+            --btn-num: rgba(30, 41, 59, 0.8);
+            --btn-num-hover: rgba(51, 65, 85, 0.9);
+            --btn-action: rgba(56, 189, 248, 0.15);
+            --btn-action-text: #38bdf8;
+            --btn-op: rgba(236, 72, 153, 0.15);
+            --btn-op-text: #ec4899;
+            --btn-equal: linear-gradient(135deg, #a855f7, #6366f1);
+            --glow-equal: rgba(168, 85, 247, 0.4);
+            --text-main: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'JetBrains Mono', 'Segoe UI Monospace', monospace;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .calculator {
+            background: var(--calc-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: clamp(14px, 4vw, 20px);
+            border-radius: 24px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8),
+                        0 0 50px -10px rgba(99, 102, 241, 0.15);
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(10px, 3vw, 16px);
+        }
+
+        .display {
+            width: 100%;
+            height: clamp(85px, 14vh, 110px);
+            background: var(--display-bg);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .display .history {
+            font-size: clamp(0.75rem, 2vw, 0.95rem);
+            color: #64748b;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            min-height: 18px;
+            white-space: nowrap;
+            max-width: 100%;
+            overflow-x: auto;
+            opacity: 0.8;
+        }
+        .display .history::-webkit-scrollbar { height: 0; }
+
+        .display .input {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+            max-width: 100%;
+            overflow-x: auto;
+            text-shadow: 0 0 10px rgba(248, 250, 252, 0.1);
+            line-height: 1.2;
+        }
+        .display .input::-webkit-scrollbar { height: 0px; }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(8px, 2.5vw, 12px);
+        }
+
+        button {
+            aspect-ratio: 1 / 1;
+            font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+            background: var(--btn-num);
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            touch-action: manipulation;
+        }
+
+        @media (hover: hover) {
+            button:hover {
+                background: var(--btn-num-hover);
+                transform: translateY(-2px);
+            }
+        }
+
+        button:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.15) !important;
+        }
+
+        button.action {
+            background: var(--btn-action);
+            color: var(--btn-action-text);
+            border-color: rgba(56, 189, 248, 0.1);
+        }
+
+        button.operator {
+            background: var(--btn-op);
+            color: var(--btn-op-text);
+            border-color: rgba(236, 72, 153, 0.1);
+            font-size: clamp(1.3rem, 4.2vw, 1.6rem);
+        }
+
+        button.equals {
+            background: var(--btn-equal);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 6px 15px var(--glow-equal);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="input" id="input">0</div>
+        </div>
+        <div class="buttons">
+            <button class="action" data-val="AC">AC</button>
+            <button class="action" data-val="DEL">⌫</button>
+            <button class="action" data-val="%">%</button>
+            <button class="operator" data-val="/">÷</button>
+
+            <button data-val="7">7</button>
+            <button data-val="8">8</button>
+            <button data-val="9">9</button>
+            <button class="operator" data-val="*">×</button>
+
+            <button data-val="4">4</button>
+            <button data-val="5">5</button>
+            <button data-val="6">6</button>
+            <button class="operator" data-val="-">−</button>
+
+            <button data-val="1">1</button>
+            <button data-val="2">2</button>
+            <button data-val="3">3</button>
+            <button class="operator" data-val="+">+</button>
+
+            <button data-val="0">0</button>
+            <button data-val="00">00</button>
+            <button data-val=".">.</button>
+            <button class="equals" data-val="=">=</button>
+        </div>
+    </div>
+
+    <script>
+        const inputDisplay = document.getElementById('input');
+        const historyDisplay = document.getElementById('history');
+        let currentInput = '0';
+        let isCalculated = false;
+
+        // --- SISTEM AUDIO GENERATOR (FUNGSI SUARA KLIK MECHANICAL) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playClickSound() {
+            // Aktifkan AudioContext jika dalam keadaan suspend (aturan browser hemat baterai)
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Membuat node oscillator (gelombang suara) & gain (volume)
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'sine'; 
+            // Frekuensi tinggi instan untuk mensimulasikan suara klik "tik" yang jernih
+            osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+            // Menurunkan pitch suara dengan cepat agar terdengar alami
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.04);
+
+            // Mengatur grafik volume (Fade-out instan)
+            gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime); // Volume awal (0.15 aman di telinga)
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+
+            // Hubungkan komponen dan mainkan suara sekilas (0.04 detik)
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.04);
+        }
+        // -------------------------------------------------------------
+
+        function adjustFontSize() {
+            const len = inputDisplay.innerText.length;
+            if (len > 16) {
+                inputDisplay.style.fontSize = "1.2rem";
+            } else if (len > 10) {
+                inputDisplay.style.fontSize = "1.6rem";
+            } else {
+                inputDisplay.style.fontSize = "2.2rem";
+            }
+        }
+
+        function updateDisplay() {
+            let formattedDisplay = currentInput
+                .replace(/\*/g, ' × ')
+                .replace(/\//g, ' ÷ ')
+                .replace(/\+/g, ' + ')
+                .replace(/\-/g, ' − ');
+            
+            inputDisplay.innerText = formattedDisplay;
+            adjustFontSize();
+            inputDisplay.scrollLeft = inputDisplay.scrollWidth;
+        }
+
+        function appendNumber(number) {
+            if (isCalculated) {
+                currentInput = number === '.' ? '0.' : number;
+                isCalculated = false;
+            } else {
+                if (currentInput === '0' && number !== '.') {
+                    currentInput = number;
+                } else {
+                    if (number === '.' && currentInput.split(/[\+\-\*\/%]/).pop().includes('.')) return;
+                    if (currentInput.replace(/[\+\-\*\/]/g, '').length > 22) return;
+                    currentInput += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            if (isCalculated) isCalculated = false;
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + operator;
+            } else {
+                currentInput += operator;
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            historyDisplay.innerText = '';
+            updateDisplay();
+        }
+
+        function deleteChar() {
+            if (isCalculated) {
+                clearAll();
+            } else {
+                if (currentInput.length > 1) {
+                    currentInput = currentInput.slice(0, -1);
+                } else {
+                    currentInput = '0';
+                }
+                updateDisplay();
+            }
+        }
+
+        function calculate() {
+            try {
+                let expression = currentInput;
+                if (!expression || ['+', '-', '*', '/', '%'].includes(expression.slice(-1))) return;
+
+                historyDisplay.innerText = expression
+                    .replace(/\*/g, ' × ')
+                    .replace(/\//g, ' ÷ ')
+                    .replace(/\+/g, ' + ')
+                    .replace(/\-/g, ' − ') + ' =';
+
+                expression = expression.replace(/%/g, '/100');
+                let result = eval(expression);
+
+                if (result % 1 !== 0) {
+                    result = parseFloat(result.toFixed(7));
+                }
+
+                currentInput = result.toString();
+                isCalculated = true;
+                updateDisplay();
+            } catch (error) {
+                inputDisplay.innerText = 'Error';
+                currentInput = '0';
+                isCalculated = true;
+            }
+        }
+
+        const buttonsContainer = document.querySelector('.buttons');
+        
+        function handleInput(val) {
+            playClickSound(); // Trigger efek suara setiap ada input terdeteksi
+            if (!val) return;
+            if (val === 'AC') clearAll();
+            else if (val === 'DEL') deleteChar();
+            else if (val === '=') calculate();
+            else if (['+', '-', '*', '/', '%'].includes(val)) appendOperator(val);
+            else appendNumber(val);
+        }
+
+        // Event listener responsif mobile (touch) & desktop (click)
+        buttonsContainer.addEventListener('touchstart', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                e.preventDefault(); 
+                const val = e.target.getAttribute('data-val');
+                handleInput(val);
+            }
+        }, { passive: false });
+
+        buttonsContainer.addEventListener('click', (e) => {
+            if (e.pointerType !== 'touch') {
+                if (e.target.tagName === 'BUTTON') {
+                    const val = e.target.getAttribute('data-val');
+                    handleInput(val);
+                }
+            }
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            let keyMap = {
+                '+': '+', '-': '-', '*': '*', '/': '/', '%': '%', 'Enter': '=', '=': '='
+            };
+            if (e.key >= '0' && e.key <= '9') { handleInput(e.key); }
+            else if (e.key === '.') { handleInput('.'); }
+            else if (keyMap[e.key]) { if(e.key === 'Enter') e.preventDefault(); handleInput(keyMap[e.key]); }
+            else if (e.key === 'Backspace') { handleInput('DEL'); }
+            else if (e.key === 'Escape') { handleInput('AC'); }
+        });
+    </script>
+</body>
+</html>
